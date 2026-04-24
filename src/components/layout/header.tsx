@@ -6,6 +6,18 @@ export async function Header() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  const { data: profile } = user
+    ? await supabase
+        .from("profiles")
+        .select("display_name")
+        .eq("id", user.id)
+        .maybeSingle()
+    : { data: null };
+
+  const profileLabel =
+    profile?.display_name || user?.email?.split("@")[0] || "Profile";
+
   return (
     <header className="bg-white shadow">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -19,6 +31,12 @@ export async function Header() {
             </Link>
             {user ? (
               <>
+                <Link
+                  href="/profile"
+                  className="text-gray-600 hover:text-gray-900"
+                >
+                  {profileLabel}
+                </Link>
                 <Link
                   href="/dashboard"
                   className="text-gray-600 hover:text-gray-900"
